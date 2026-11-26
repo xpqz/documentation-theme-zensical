@@ -119,9 +119,32 @@
    the default code line-height leaves vertical gaps between them. display:
    block stops the enclosing <pre>'s taller line-height strut from spacing
    the lines instead. */
-pre > code.language-apl {
+pre > code.language-apl,
+pre > code.language-text {
   display: block;
   line-height: 1.2;
+}
+
+/* Session examples are split into input (``` { .apl .session }) and its
+   output (``` { .text .no-copy }). The input sits 6ch further in than the
+   output, where the session's six-space prompt puts it; 1.1764705882em is
+   the classic variant's own left padding for code. */
+.md-typeset pre > code.language-apl.session {
+  padding-left: calc(1.1764705882em + 6ch);
+}
+
+/* The copy button shows only while the block is hovered or the button has
+   keyboard focus; on devices without hover it stays visible. Output blocks
+   have none (no-copy). */
+@media (hover: hover) {
+  .md-typeset pre > .md-code__nav {
+    opacity: 0;
+    transition: opacity 0.15s, background-color 0.25s;
+  }
+  .md-typeset pre:hover > .md-code__nav,
+  .md-typeset pre > .md-code__nav:focus-within {
+    opacity: 1;
+  }
 }
 
 /* The calling syntax sits in the h1 as inline code (and again, copyable, in
