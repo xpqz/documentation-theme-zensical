@@ -1,5 +1,5 @@
-/* Dyalog theme for Zensical (classic variant).
-   Palette from dyalog_readme.htm; body uses a system stack. */
+/* Dyalog theme for Zensical (modern variant): fonts, brand colours and one
+   code rule. Everything else is stock Zensical. */
 
 @font-face {
   font-family: "APL387";
@@ -35,59 +35,49 @@
   font-display: swap;
 }
 
+/* Zensical appends its own system fallbacks after these. All code uses the
+   APL face, inline spans included. */
 :root {
-  --md-text-font:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
-    Arial, sans-serif;
-  /* All code is APL-first on this site, inline spans included, matching the
-     old docs.dyalog.com (which put the APL face on every code element). */
-  --md-code-font: "APL387", monospace;
+  --md-text-font: "IBM Plex Sans";
+  --md-code-font: "APL387";
 }
 
+/* Dyalog brand palette: Raisin and Lotion neutrals, Lavender accent, Orange
+   links at the steps that pass WCAG AA on each background, Gunmetal code
+   wells in dark mode. */
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #ffffff;
-  --md-primary-bg-color: #232222;
-  --md-accent-fg-color: #526cfe;
+  --md-accent-fg-color: #685bc7;
   --md-default-fg-color: #232222;
-  --md-default-bg-color: #ffffff;
-  --md-typeset-a-color: #ca4e00;
-  --md-code-bg-color: #f1f3f6;
+  --md-typeset-a-color: #ad4913;
+  --md-code-bg-color: #f2f1f0;
 }
 
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #232222;
-  --md-primary-bg-color: #ebe8e6;
-  --md-accent-fg-color: #7c9bff;
-  --md-default-fg-color: #ebe8e6;
+  --md-accent-fg-color: #a49ddd;
+  --md-default-fg-color: #f2f1f0;
   --md-default-bg-color: #232222;
-  --md-typeset-a-color: #ff8a4c;
-  --md-code-bg-color: #1c1b1b;
+  /* The header, drawer and overlays use this translucent variant, which
+     stock defines separately from the colour above (54% opacity). */
+  --md-default-bg-color--light: #2322228a;
+  --md-typeset-a-color: #ff8842;
+  --md-code-bg-color: #151624;
 }
 
-.md-header,
-.md-header--shadow {
-  box-shadow: none;
-  border-bottom: 1px solid var(--md-code-bg-color);
-}
-.md-header__inner {
-  padding: 0.4rem 0;
-}
-.md-header__button.md-logo {
-  margin: 0.15rem;
-}
-.md-header__button.md-logo img {
-  height: 1.2rem;
-  width: auto;
+/* Boxed output (]box, DISPLAY) is drawn with box characters; the stock code
+   line-height leaves gaps between the rows. */
+pre > code.language-apl {
+  line-height: 1.2;
 }
 
-/* Zensical's default paints the search button with a #00000042 overlay,
-   which reads as a smudge on a page-coloured bar. */
-.md-search__button {
-  background-color: var(--md-code-bg-color);
+/* Reference page titles carry the calling syntax as inline code. Stock lets
+   it break mid-expression; as an inline block it moves to the next line
+   whole, and wraps only when wider than the screen. */
+.md-typeset h1 code {
+  display: inline-block;
 }
 
-/* Footer build-stamp: a real <button> (see zensical.toml) painted down to read
-   as inline text. Keep the focus ring — it is the only cue a keyboard user has
+/* Footer build-stamp: a real <button> (see zensical.example.toml) painted down to read
+   as inline text. Keep the focus ring: it is the only cue a keyboard user has
    that the stamp is operable. */
 .md-copyright .copy {
   appearance: none;
@@ -109,67 +99,4 @@
 }
 .md-copyright .copy-status:not(:empty)::before {
   content: " — ";
-}
-
-.apl {
-  font-family: "APL387", monospace;
-}
-
-/* Session transcripts show ]box / DISPLAY output drawn with box characters;
-   the default code line-height leaves vertical gaps between them. display:
-   block stops the enclosing <pre>'s taller line-height strut from spacing
-   the lines instead. */
-pre > code.language-apl,
-pre > code.language-text {
-  display: block;
-  line-height: 1.2;
-}
-
-/* Session examples are split into input (``` { .apl .session }) and its
-   output (``` { .text .no-copy }). The input sits 6ch further in than the
-   output, where the session's six-space prompt puts it; 1.1764705882em is
-   the classic variant's own left padding for code. */
-.md-typeset pre > code.language-apl.session {
-  padding-left: calc(1.1764705882em + 6ch);
-}
-
-/* The copy button shows only while the block is hovered or the button has
-   keyboard focus; on devices without hover it stays visible. Output blocks
-   have none (no-copy). */
-@media (hover: hover) {
-  .md-typeset pre > .md-code__nav {
-    opacity: 0;
-    transition: opacity 0.15s, background-color 0.25s;
-  }
-  .md-typeset pre:hover > .md-code__nav,
-  .md-typeset pre > .md-code__nav:focus-within {
-    opacity: 1;
-  }
-}
-
-/* The calling syntax sits in the h1 as inline code (and again, copyable, in
-   the apl block below). Drop the code pill there so it reads as part of the
-   title, as the old banner did; the APL face still applies via --md-code-font. */
-.md-typeset h1 code {
-  background: none;
-  padding: 0;
-}
-
-/* Set the calling syntax flush right of the name, as the old theme did
-   (documentation-theme css/main.css): a title whose name is a leading span
-   followed by code becomes a flex row, the name takes the free space and the
-   syntax keeps its line breaks and never wraps; a long one scrolls. */
-.md-typeset h1:has(> span:first-child + code) {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  column-gap: 1em;
-  overflow-x: auto;
-}
-.md-typeset h1 > span:first-child {
-  flex-grow: 1;
-}
-.md-typeset h1 > span:first-child + code {
-  text-align: right;
-  white-space: pre;
 }

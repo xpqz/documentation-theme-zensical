@@ -1,0 +1,74 @@
+# The project-level settings every Dyalog documentation site shares. Zensical
+# cannot import configuration, so copy these into the project's zensical.toml
+# and keep them in step with this file. The theme-level settings (variant,
+# logo, favicon, fonts, palette) are not here: they come from
+# theme/mkdocs_theme.yml through custom_dir.
+
+[project]
+extra_css = ["documentation-theme-zensical/css/dyalog.css"]
+# Theme files that are not site content
+exclude_docs = """
+documentation-theme-zensical/README.md
+documentation-theme-zensical/LICENCE
+documentation-theme-zensical/zensical.example.toml
+documentation-theme-zensical/theme/
+"""
+# The generator credit is part of the copyright line, so extra.generator is
+# off (below). $CURRENT_YEAR, $BUILD_DATE and $GIT_INFO are stamped by the
+# deploy job with envsubst (see the README); local builds show them as
+# written. The build stamp is a <button> so that it is keyboard-operable;
+# css/dyalog.css makes it read as inline text.
+copyright = '''
+Made with <a href="https://zensical.org/" target="_blank" rel="noopener"><strong>Zensical</strong></a><br/>
+Copyright &copy; 1982-$CURRENT_YEAR
+<strong><a href="https://dyalog.com" target="_blank" rel="noopener">Dyalog Limited</a></strong>
+(<button type="button" class="copy" title="Copy build info to the clipboard"
+  data-done="copied" data-fail="copy failed"
+  onclick="var b=this,s=b.nextElementSibling;
+    navigator.clipboard
+      ?navigator.clipboard.writeText(b.textContent.trim()).then(
+        function(){s.textContent=b.dataset.done},
+        function(){s.textContent=b.dataset.fail})
+      :s.textContent=b.dataset.fail">$BUILD_DATE $GIT_INFO</button><span class="copy-status" role="status"></span>).<br/>
+Except where otherwise noted, content on this site is licensed under a
+<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><strong>Creative Commons Attribution 4.0 International</strong></a>
+licence.
+'''
+
+# Same order as the footer of dyalog.com
+[[project.extra.social]]
+icon = "fontawesome/brands/bluesky"
+link = "https://bsky.app/profile/dyalog.bsky.social"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/facebook-f"
+link = "https://www.facebook.com/DyalogAPL"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/Dyalog"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/instagram"
+link = "https://instagram.com/dyalogapl"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/linkedin-in"
+link = "https://www.linkedin.com/company/dyalog-ltd-"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/mastodon"
+link = "https://mastodon.social/@dyalog"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/youtube"
+link = "https://www.youtube.com/@DyalogLtd"
+
+[project.extra]
+generator = false
+
+[project.theme]
+# Defaults for this table come from theme/mkdocs_theme.yml; set a key here
+# to override one. A list set here replaces the default list whole.
+custom_dir = "docs/documentation-theme-zensical/theme"
+features = ["content.code.copy", "navigation.sections"]

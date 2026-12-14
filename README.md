@@ -2,58 +2,35 @@
 
 The Dyalog house style for project documentation built with
 [Zensical](https://zensical.org/), the successor to Material for MkDocs:
-stylesheet, fonts and images.
+fonts, brand colours, images and the shared configuration.
 
 This is the Zensical counterpart to
 [`documentation-theme`](https://github.com/Dyalog/documentation-theme), which
 targets Material for MkDocs and stays in use for MkDocs projects: one style
-repository per generator. The palette here is taken from the [Dyalog brand
-guidelines](https://dyalogprod.gos.dyalog.com/about/brand-guidelines/); the
-fonts and images are carried over from the MkDocs asset set.
+repository per generator.
+
+The aim is stock Zensical wherever possible, so that Zensical updates arrive
+without anything here needing to change. Every line of `css/dyalog.css` has to
+earn its place: fonts and colours aside, it holds three rules.
 
 ## What's here
 
-| Path                | Contents                                                     |
-| ------------------- | ------------------------------------------------------------ |
-| `css/dyalog.css`    | The whole theme: fonts, brand tokens, light + dark schemes    |
-| `fonts/APL387`      | [APL387](https://github.com/Dyalog/APL387) — the APL glyphs, used for `apl` code fences |
-| `fonts/IBMPlexSans` | Body text, weights 400/700 plus italics                       |
-| `fonts/JetBrainsMono` | Non-APL code (font files included; not referenced by `css/dyalog.css` yet) |
-| `images`            | Favicon / logo cube                                           |
-
-Only the font weights the stylesheet actually declares are included, rather
-than every weight of every family as in the MkDocs asset set.
-
-### APL387
-
-APL387 replaces APL385 Unicode — it is a redrawn and extended version of the
-same design, and it is what Dyalog is standardising on. It ships as `woff2`
-(68 KB, against 212 KB for the APL385 TrueType), taken from the daily release
-tagged `2026-08-17` and released under the Unlicense.
-
-The release also carries variants with OpenType features baked in — `ss01`
-(dotless zeros), `ss02` (centred tilde in `⍱⍲⍫`) and `cv01` (diaeresis and dot
-composition in `∵∴`). The base font keeps all three as optional features, so
-they can be switched on from CSS with `font-feature-settings` instead of
-shipping a second file. None are on by default.
-
-APL385 Unicode is still named in the font stack as a `local()` fallback, so
-readers who have it installed keep working glyphs if `woff2` fails to load.
-
-### JetBrains Mono
-
-General code — everything that is not an `apl` fence — is set in JetBrains Mono
-2.304 (`woff2`, SIL OFL 1.1), replacing Go Mono. It advances 0.600 em, exactly
-matching APL387, so the two faces hold the same columns and a block that mixes
-them stays aligned. Go Mono had no glyphs at all for `⌶ ⍎ ⍙ ⎕`, which appear in
-unlabelled fences; JetBrains Mono covers those and the rest of the common APL
-set. APL387 is still chained after it so rarer glyphs never reach a system
-font.
+| Path                    | Contents                                                        |
+| ----------------------- | --------------------------------------------------------------- |
+| `css/dyalog.css`        | Fonts, the light and dark colour schemes, and three rules       |
+| `theme/mkdocs_theme.yml`| Defaults for `[project.theme]`: variant, logo, favicon, palette |
+| `theme/main.html`       | The "not the latest version" banner for versioned sites         |
+| `zensical.example.toml` | The project-level settings to copy into each `zensical.toml`    |
+| `fonts/APL387`          | [APL387](https://github.com/Dyalog/APL387), used for all code   |
+| `fonts/IBMPlexSans`     | Body text, regular and bold with italics                        |
+| `fonts/JetBrainsMono`, `fonts/BeVietnamPro` | Shipped but not referenced by the stylesheet |
+| `images`                | Favicon, Dyalog logos and issue-type icons                      |
 
 ## Using it
 
-Zensical only copies files from inside `docs_dir`, and it does **not** follow
-symlinks, so the theme has to live under `docs/`. Add it as a submodule:
+Zensical only copies files from inside `docs_dir`, and it does not follow
+symlinks, so the theme has to live under `docs/`. The logo and favicon paths
+in `theme/mkdocs_theme.yml` assume it is mounted at `docs/documentation-theme-zensical`:
 
 ```shell
 git submodule add https://github.com/xpqz/documentation-theme-zensical docs/documentation-theme-zensical
@@ -63,41 +40,64 @@ Clone projects that use it with `git clone --recurse-submodules`, or run
 `git submodule update --init` in an existing clone. CI checkouts need
 `submodules: recursive` (`actions/checkout`).
 
-Zensical cannot import configuration from another file, so copy the theme
-settings into the project's `zensical.toml`:
+The configuration comes in two parts, because Zensical cannot import one
+configuration file into another:
+
+1. **Theme settings are inherited.** Point `custom_dir` at `theme/` and
+   Zensical reads `theme/mkdocs_theme.yml` as the defaults for
+   `[project.theme]`: the modern variant, logo, favicon, self-hosted fonts and
+   the light and dark palettes. A key set in the project's `zensical.toml`
+   replaces the default; a list replaces the default list whole. Updating
+   these is a commit here and a submodule bump in each project.
+2. **Project settings are copied.** `extra_css`, `exclude_docs`, `copyright`
+   and the social links are project-level, which a theme cannot supply. Copy
+   them from [`zensical.example.toml`](zensical.example.toml) and keep them in
+   step with it.
+
+A project's `zensical.toml` therefore needs the contents of
+`zensical.example.toml` plus its own `site_name`, `nav` and so on. The
+`[project.theme]` table is two keys:
 
 ```toml
-[project]
-extra_css = ["documentation-theme-zensical/css/dyalog.css"]
-# Keep this README and the LICENCE out of the built site.
-exclude_docs = """
-/documentation-theme-zensical/README.md
-/documentation-theme-zensical/LICENCE
-"""
-
 [project.theme]
-variant = "classic"   # the modern variant barely uses the primary colour
-logo = "documentation-theme-zensical/images/dyalog-logo_orange.svg"
-favicon = "documentation-theme-zensical/images/dyalog-ide-cube-2025.2.svg"
-font = false          # fonts are self-hosted here, skip Google Fonts
+custom_dir = "docs/documentation-theme-zensical/theme"
 features = ["content.code.copy", "navigation.sections"]
-
-[[project.theme.palette]]
-media = "(prefers-color-scheme: light)"
-scheme = "default"
-primary = "custom"    # colours come from dyalog.css, not the built-in palette
-accent = "custom"
-toggle.icon = "lucide/sun"
-toggle.name = "Switch to dark mode"
-
-[[project.theme.palette]]
-media = "(prefers-color-scheme: dark)"
-scheme = "slate"
-primary = "custom"
-accent = "custom"
-toggle.icon = "lucide/moon"
-toggle.name = "Switch to light mode"
 ```
+
+`custom_dir` can only name one directory, so `theme/` also holds the one
+template every versioned site needs: `main.html`, which fills Zensical's
+`outdated` block with the "not the latest version" banner.
+
+Zensical copies `mkdocs_theme.yml` to the root of the built site. It holds
+nothing but the defaults above.
+
+### Copyright and build stamp
+
+The copyright line in `zensical.example.toml` carries three placeholders,
+`$CURRENT_YEAR`, `$BUILD_DATE` and `$GIT_INFO`, which the deploy job fills in
+before building. Local builds show them as written.
+
+```yaml
+- name: Git info
+  id: gitinfo
+  run: |
+    echo "GIT_INFO=$(git rev-parse --abbrev-ref HEAD):$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+    echo "BUILD_DATE=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+    echo "CURRENT_YEAR=$(date +'%Y')" >> "$GITHUB_OUTPUT"
+- name: Substitute copyright variables in zensical.toml
+  env:
+    GIT_INFO: ${{ steps.gitinfo.outputs.GIT_INFO }}
+    BUILD_DATE: ${{ steps.gitinfo.outputs.BUILD_DATE }}
+    CURRENT_YEAR: ${{ steps.gitinfo.outputs.CURRENT_YEAR }}
+  run: |
+    cp zensical.toml zensical.toml.bak
+    envsubst '$BUILD_DATE $GIT_INFO $CURRENT_YEAR' \
+      < zensical.toml.bak > zensical.toml
+    rm zensical.toml.bak
+```
+
+The line also carries the "Made with Zensical" credit, so
+`extra.generator` is off.
 
 Publishing with [mike](https://github.com/squidfunk/mike): after checkout the
 submodule's working tree carries a `.git` pointer file, which Zensical copies
@@ -123,42 +123,53 @@ Then set the editor's font, e.g. in VS Code `"editor.fontFamily": "APL387"`.
 
 ## Design notes
 
-The brand's primary colours are ten-step scales (10 lightest → 100 darkest)
-rather than single hexes, so `dyalog.css` defines every step once as a custom
-property and each scheme picks the step that works on its own background. That
-keeps the light and dark rules to one short block apiece.
+### Colours
 
-Colours are assigned by the **role** the guidelines give them, not by taste:
+The palette is taken from the Dyalog brand guidelines. Its primary colours are
+ten-step scales (10 lightest to 100 darkest), and each scheme uses the step
+that passes WCAG AA on its own background.
 
-| Role              | Colour   | Used for                        |
-| ----------------- | -------- | ------------------------------- |
-| Action            | Orange   | The header bar, links, buttons  |
-| Neutral Backbone  | Gunmetal | Page and code surfaces (dark)   |
-| Accent            | Lavender | Hover, focus, selection         |
+| Role             | Light                   | Dark                     |
+| ---------------- | ----------------------- | ------------------------ |
+| Page             | White (stock)           | Raisin `#232222`         |
+| Text             | Raisin `#232222`        | Lotion `#f2f1f0`         |
+| Links            | Orange 70 `#ad4913`     | Orange 40 `#ff8842`      |
+| Accent (hover)   | Lavender 50 `#685bc7`   | Lavender 30 `#a49ddd`    |
+| Code background  | Lotion `#f2f1f0`        | Gunmetal 100 `#151624`   |
 
-The header bar is Retina Searing Orange at its base in both schemes. White text
-on it is only **2.87:1**, which fails at any size, so the bar's foreground and
-logo are Raisin instead — 5.53:1, and the escalation the guidelines set out for
-the logo: orange, then white, then Raisin, then black.
+Base orange `#ff6a13` is only 2.87:1 as text on white, so links take step 70
+(5.62:1) on light and step 40 (6.69:1) on dark. The logo stays base orange in
+both schemes, as the guidelines ask.
 
-Orange also fails as *text* on white (2.87:1), so links take step 70 on light
-(5.62:1) and step 30 on dark (8.05:1) rather than the base.
+The modern variant paints the header, navigation drawer and overlays from a
+separate translucent variable, `--md-default-bg-color--light`. The dark scheme
+sets it to Raisin at stock's 54% opacity so the header matches the page.
 
-In dark mode the header sits one step *lighter* than the page (Gunmetal 80 over
-Gunmetal 90) so raised surfaces read as raised, and code wells recess to step
-100. Every applied pair clears WCAG AA; most clear AAA.
+The primary colours are not set: under the modern variant they only reach
+primary buttons and the progress bar, which the documentation does not use.
 
-The logo cannot be orange on an orange bar, and white reaches only 2.87:1, so
-the wordmark is Raisin. Orange and white variants are kept alongside it for
-surfaces where they do carry. The mobile nav drawer repeats the logo over a light title bar, so
-`dyalog.css` gives that bar the header colour at the drawer breakpoint.
+### Rules beyond fonts and colours
 
-Status colours are defined as tokens but not wired into admonitions; Zensical's
-built-in admonition styling already works in both schemes. Note from the brand
-guidelines that the base Error red passes on white but fails on Raisin, so a
-dark-mode admonition would need the tint rather than the base.
+- **`pre > code.language-apl { line-height: 1.2 }`** joins the box characters
+  in boxed output (`]box`, `DISPLAY`), which the stock line-height leaves
+  gapped. If session examples are split into an `apl` input block and a `text`
+  output block, the selector needs `pre > code.language-text` as well.
+- **`.md-typeset h1 code { display: inline-block }`** keeps the calling syntax
+  in a reference page title from breaking mid-expression. It moves to the next
+  line whole and wraps only when it is wider than the screen, so narrow phones
+  do not scroll sideways.
+
+- **`.md-copyright .copy` and `.copy-status`** make the build stamp, a real
+  `<button>` so that it is keyboard-operable, read as inline text, keep its
+  focus ring, and separate the "copied" status from it.
+
+### Social icons
+
+The seven links in `zensical.example.toml` follow the order of the footer on
+dyalog.com and use each brand's bare logo from Font Awesome, the only bundled
+icon set that covers all seven.
 
 ## Licences
 
-Fonts keep their original licences — see the `LICENCE` file in each font
+Fonts keep their original licences; see the `LICENCE` file in each font
 directory. `LICENCE` at the root covers the rest.
